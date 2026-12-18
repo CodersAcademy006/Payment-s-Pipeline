@@ -24,7 +24,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import scoped_session
 
-from backend import db, utcnow
+from pipeline.core.db import db, utcnow
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

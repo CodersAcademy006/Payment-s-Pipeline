@@ -5,8 +5,8 @@ import json
 from collections import defaultdict, deque
 from datetime import timedelta
 
-from backend import db, utcnow
-from backend.models.idempotency_key import IdempotencyKey
+from pipeline.core.db import db, utcnow
+from pipeline.core.idempotency import IdempotencyKey
 
 
 class PaymentError(Exception):

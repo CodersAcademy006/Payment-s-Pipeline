@@ -21,9 +21,10 @@ select = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests"]
+testpaths = ["tests"]
+pythonpath = ["src"]  # ponytail: no packaging yet; add [project] + pip install -e . when we ship an image
 addopts = "-q --strict-markers"
 filterwarnings = ["error"]
 
 [tool.ruff.lint.per-file-ignores]
-"backend/tests/*" = ["S101", "S105", "S106"]
+"tests/*" = ["S101", "S105", "S106"]

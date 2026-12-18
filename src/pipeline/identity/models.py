@@ -11,7 +11,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import UUID
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from backend import db, utcnow
+from pipeline.core.db import db, utcnow
 
 
 class UserRole(StrEnum):

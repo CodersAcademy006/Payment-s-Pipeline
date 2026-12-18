@@ -24,7 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import validates
 
-from backend import db, utcnow
+from pipeline.core.db import db, utcnow
 
 
 class TransactionStatus(StrEnum):

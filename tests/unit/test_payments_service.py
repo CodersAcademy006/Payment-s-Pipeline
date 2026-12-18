@@ -1,6 +1,6 @@
 import pytest
 
-from backend.services.payments import (
+from pipeline.payments.service import (
     IdempotencyConflictError,
     RateLimiter,
     RateLimitExceededError,
