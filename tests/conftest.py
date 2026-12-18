@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from backend import db
-from backend.app import create_app
+from pipeline.app import create_app
+from pipeline.core.db import db
 
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite://")
 

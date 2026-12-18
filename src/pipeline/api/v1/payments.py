@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from backend import db
-from backend.models.transaction import Transaction
+from pipeline.core.db import db
+from pipeline.payments.models import Transaction
 
 bp = Blueprint("payment", __name__, url_prefix="/payment")
 

@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from backend import db
-from backend.models.user import User
+from pipeline.core.db import db
+from pipeline.identity.models import User
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 

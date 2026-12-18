@@ -1,9 +1,9 @@
 import pytest
 from sqlalchemy import inspect
 
-from backend import db
-from backend.app import create_app
-from backend.models.user import User
+from pipeline.app import create_app
+from pipeline.core.db import db
+from pipeline.identity.models import User
 
 
 def test_app_refuses_to_start_without_secret_key():

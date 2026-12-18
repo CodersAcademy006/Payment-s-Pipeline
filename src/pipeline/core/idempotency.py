@@ -1,6 +1,6 @@
 from sqlalchemy import JSON, Column, DateTime, String
 
-from backend import db, utcnow
+from pipeline.core.db import db, utcnow
 
 
 class IdempotencyKey(db.Model):

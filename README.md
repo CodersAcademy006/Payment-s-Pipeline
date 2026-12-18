@@ -23,20 +23,15 @@ Earlier scaffold modules (blockchain, IoT, quantum crypto and others) were remov
 
 ## Layout
 
+Full map and the reasons for each stack choice: [docs/architecture/overview.md](docs/architecture/overview.md).
+
 ```
-backend/
-  app/          Flask app factory
-  api/          blueprints: auth, payment, notifications
-  models/       SQLAlchemy models: user, transaction, audit_log, idempotency_key
-  schemas/      request/response validation (pydantic)
-  services/     idempotency and rate-limit logic
-  tests/
-  config.py
-  wsgi.py
-frontend/
-  public/       index.html
-  src/          React components, store, constants
-.github/workflows/ci.yml   lint, format, whitespace, tests on SQLite and Postgres
+src/pipeline/   Flask app, api/v1, core, identity, payments, ledger, providers, risk, reconciliation, notifications, workers
+migrations/     Alembic (R1)
+tests/          unit, integration, contract, concurrency, e2e
+web/dashboard/  React UI
+infra/ ops/     Docker, runbooks, SLOs
+docs/           architecture, research, reports
 ```
 
 ## Run
@@ -44,9 +39,10 @@ frontend/
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
+export PYTHONPATH=src
 export SECRET_KEY=change-me                      # required, the app refuses to start without it
 export DATABASE_URL=postgresql+psycopg://...     # optional, defaults to sqlite:///payments.db
-flask --app backend.wsgi run
+flask --app pipeline.wsgi run
 ```
 
 ## Checks
