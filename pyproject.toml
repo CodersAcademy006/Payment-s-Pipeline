@@ -28,3 +28,6 @@ filterwarnings = ["error"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
+"tools/discovery/build_questions.py" = ["E501"]  # question text is data, not code
+"tools/discovery/test_server.py" = ["S101", "S310"]
+"tools/discovery/server.py" = ["S310"]

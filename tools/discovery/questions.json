@@ -1,0 +1,1087 @@
+[
+  {
+    "id": "vis-01",
+    "cat": "1. Vision and identity",
+    "q": "What is this project for: portfolio, learning, a real product, or a mix?",
+    "why": "Scope, proof standard and 'done' all depend on it.",
+    "rec": "SETTLED: portfolio plus learning, sandbox only."
+  },
+  {
+    "id": "vis-02",
+    "cat": "1. Vision and identity",
+    "q": "Name the one person you picture using this. Job title, what they do on Monday morning.",
+    "why": "A system for 'developers and merchants and banks' has no design centre.",
+    "rec": "One persona: a backend developer evaluating payment infrastructure."
+  },
+  {
+    "id": "vis-03",
+    "cat": "1. Vision and identity",
+    "q": "Finish the sentence: 'This is the only payments project where you can see ____'.",
+    "why": "Differentiation for a portfolio is one memorable provable claim.",
+    "rec": "'every money movement replayed and proven balanced under injected failure'."
+  },
+  {
+    "id": "vis-04",
+    "cat": "1. Vision and identity",
+    "q": "Which label fits: payment gateway, orchestrator, ledger service, or simulator? Pick one primary.",
+    "why": "Each label implies different features. The plan says orchestration plus ledger, not PSP.",
+    "rec": "Orchestrator plus ledger, with a provider simulator as a test tool."
+  },
+  {
+    "id": "vis-05",
+    "cat": "1. Vision and identity",
+    "q": "What would a hiring manager at a payments company need to see in 10 minutes to be impressed?",
+    "why": "Forces the demo to be designed, not discovered.",
+    "rec": "One page: architecture, an invariant report, a failure-injection run."
+  },
+  {
+    "id": "vis-06",
+    "cat": "1. Vision and identity",
+    "q": "What does success look like at 6 months, 1 year, 3 years?",
+    "why": "Without a horizon every feature looks equally urgent.",
+    "rec": "6 months: ledger plus checkout proven. 1 year: wallet, providers, risk shadow mode. 3 years: only decide after validation."
+  },
+  {
+    "id": "vis-07",
+    "cat": "1. Vision and identity",
+    "q": "What would make you abandon or radically change this project?",
+    "why": "Kill criteria written now prevent sunk-cost drift later.",
+    "rec": "Example: no working ledger with passing invariants after 4 months."
+  },
+  {
+    "id": "vis-08",
+    "cat": "1. Vision and identity",
+    "q": "How many hours per week can you really give this, and for how long before something else (OSS, ScoreOne, job search) takes priority?",
+    "why": "Roadmap size must match capacity or R0 to R7 stays a wish list.",
+    "rec": "Plan for the lower number."
+  },
+  {
+    "id": "vis-09",
+    "cat": "1. Vision and identity",
+    "q": "Is the 'India first' angle (UPI, INR, RBI) part of the identity, or just the default currency?",
+    "why": "It changes which rails and regulations you must read.",
+    "rec": "India-flavoured defaults, global architecture."
+  },
+  {
+    "id": "dom-01",
+    "cat": "2. Payments domain scope",
+    "q": "Which flows are in scope: merchant checkout, wallet/P2P, or both?",
+    "why": "Decides the first state machines.",
+    "rec": "SETTLED: both on one ledger kernel."
+  },
+  {
+    "id": "dom-02",
+    "cat": "2. Payments domain scope",
+    "q": "In which order do the flows get built?",
+    "why": "Parallel flows before the kernel is proven is the main way to split effort.",
+    "rec": "SETTLED: kernel, then checkout, then wallet."
+  },
+  {
+    "id": "dom-03",
+    "cat": "2. Payments domain scope",
+    "q": "Which ecosystem roles do you simulate yourself (acquirer, issuer, network, PSP), and which do you only call through an adapter?",
+    "why": "Simulating a card network is a different project from orchestrating providers.",
+    "rec": "Simulate only a generic 'provider' with failure modes; model issuer/acquirer as data in provider responses."
+  },
+  {
+    "id": "dom-04",
+    "cat": "2. Payments domain scope",
+    "q": "Which payment methods ship in v1: cards (synthetic), UPI-style, bank transfer, wallet balance? Which are only extension points?",
+    "why": "Each method has its own state graph and failure modes.",
+    "rec": "v1: card-like and wallet balance. UPI-style and bank transfer as adapters in R5."
+  },
+  {
+    "id": "dom-05",
+    "cat": "2. Payments domain scope",
+    "q": "Do you model 3-D Secure or OTP style authentication, or treat authentication as a provider outcome?",
+    "why": "Authentication adds the requires_action state and redirect/webhook timing.",
+    "rec": "Model as provider outcome with a requires_action state; no real 3DS."
+  },
+  {
+    "id": "dom-06",
+    "cat": "2. Payments domain scope",
+    "q": "Do you separate authorization from capture (two-step) in v1, or auto-capture only?",
+    "why": "Two-step doubles the state space but is the core of card payment realism.",
+    "rec": "Support both; auto-capture is just authorize plus immediate capture."
+  },
+  {
+    "id": "dom-07",
+    "cat": "2. Payments domain scope",
+    "q": "Are partial captures and multiple captures per authorization allowed?",
+    "why": "Changes how amounts are tracked per intent.",
+    "rec": "Allow partial capture, forbid over-capture, defer multi-capture."
+  },
+  {
+    "id": "dom-08",
+    "cat": "2. Payments domain scope",
+    "q": "Are marketplaces or split payments (one payment, several payees) in scope?",
+    "why": "Splits change the journal shape and settlement.",
+    "rec": "Out of scope until the ledger is proven; keep journal lines generic so it fits later."
+  },
+  {
+    "id": "dom-09",
+    "cat": "2. Payments domain scope",
+    "q": "Subscriptions, recurring billing, saved payment methods: in or out?",
+    "why": "Needs tokens, scheduling and mandate concepts.",
+    "rec": "Out of v1. Record as deferred."
+  },
+  {
+    "id": "dom-10",
+    "cat": "2. Payments domain scope",
+    "q": "Which provider failure modes does the simulator need on day one?",
+    "why": "Defines the fake provider and the failure-injection suite.",
+    "rec": "Timeout, duplicate webhook, late webhook, out-of-order events, wrong amount, unknown outcome."
+  },
+  {
+    "id": "dom-11",
+    "cat": "2. Payments domain scope",
+    "q": "Do you integrate any real sandbox (Razorpay test mode, Stripe test mode) in v1?",
+    "why": "Proves the adapter interface is not shaped to the fake. Real sandboxes may need accounts and KYC.",
+    "rec": "Fake provider first; one real sandbox adapter after the kernel."
+  },
+  {
+    "id": "life-01",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "Write the entities in order: order, payment intent, attempt, provider operation. What does each one own?",
+    "why": "The current code has one Transaction row doing all four jobs.",
+    "rec": "Order = what is sold. Intent = intent to collect. Attempt = one try via one provider. Operation = one call (auth, capture, refund)."
+  },
+  {
+    "id": "life-02",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "List the states of a payment intent and say what each means in one line.",
+    "why": "A state without a definition becomes a bug later.",
+    "rec": "requires_payment_method, requires_action, processing, authorized, captured, failed, cancelled, plus unknown."
+  },
+  {
+    "id": "life-03",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "Is 'unknown' (we sent a request, outcome not known) a first-class state?",
+    "why": "Most payment bugs live here.",
+    "rec": "Yes. It resolves only by provider query, webhook, or manual review."
+  },
+  {
+    "id": "life-04",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "Which transitions are forbidden, and where is that enforced: code only, or also a database constraint?",
+    "why": "App-only enforcement fails under concurrent workers.",
+    "rec": "Transition table in code plus a DB check or trigger on legal from/to pairs; a state-history table."
+  },
+  {
+    "id": "life-05",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "Which states are terminal? Can a failed payment be retried as the same intent or only as a new attempt?",
+    "why": "The current model allows FAILED to PENDING, which hides retry loops.",
+    "rec": "Intent stays open; each retry is a new attempt row."
+  },
+  {
+    "id": "life-06",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "How long can an intent sit pending or requires_action before it expires, and who expires it?",
+    "why": "Needs a worker and a clock rule, and affects authorization holds.",
+    "rec": "Intent expires by sweeper job; attempts time out sooner."
+  },
+  {
+    "id": "life-07",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "What is the refund model: full, partial, multiple partials? What caps total refunds?",
+    "why": "Over-refund is a money bug.",
+    "rec": "Multiple partials allowed; invariant refunded <= captured, checked in the same transaction."
+  },
+  {
+    "id": "life-08",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "Void versus refund versus reversal: which words do you use and when?",
+    "why": "Mixing them confuses both code and docs.",
+    "rec": "Void = cancel an uncaptured auth. Refund = return captured money. Reversal = ledger correction entry."
+  },
+  {
+    "id": "life-09",
+    "cat": "3. Payment lifecycle and state machine",
+    "q": "Do you adopt an explicit state-machine library, or a plain transition dict?",
+    "why": "A dependency should earn its place.",
+    "rec": "Plain dict plus tests; revisit only if transitions exceed what one screen can show."
+  },
+  {
+    "id": "led-01",
+    "cat": "4. Ledger, money and accounts",
+    "q": "Are balances derived from journal entries only, or also stored in a mutable column?",
+    "why": "A stored balance can drift from history.",
+    "rec": "Derived only, with a snapshot table updated in the same transaction and checked by reconciliation."
+  },
+  {
+    "id": "led-02",
+    "cat": "4. Ledger, money and accounts",
+    "q": "Currency scope: INR only, multi-currency without FX, or multi-currency with FX?",
+    "why": "Baked into every table.",
+    "rec": "SETTLED: multi-currency with FX, integer minor units."
+  },
+  {
+    "id": "led-03",
+    "cat": "4. Ledger, money and accounts",
+    "q": "FX rates: fixtures first, live feed, or simulated?",
+    "why": "Determinism versus realism.",
+    "rec": "SETTLED: fixtures first, live feed behind an interface later."
+  },
+  {
+    "id": "led-04",
+    "cat": "4. Ledger, money and accounts",
+    "q": "List the ledger accounts you expect: customer funds, merchant payable, platform fees, provider receivable, FX conversion, FX gain/loss, suspense. Which are missing?",
+    "why": "The chart of accounts is the hardest thing to change after data exists.",
+    "rec": "Draft the chart on paper before any table; review it against one checkout and one refund by hand."
+  },
+  {
+    "id": "led-05",
+    "cat": "4. Ledger, money and accounts",
+    "q": "What is the immutable unit: a journal (group of balanced entries) or single entries?",
+    "why": "The zero-sum rule applies per journal.",
+    "rec": "Journal with 2+ entries, immutable, corrected only by reversing journals."
+  },
+  {
+    "id": "led-06",
+    "cat": "4. Ledger, money and accounts",
+    "q": "Pending versus available balance: how is a hold represented?",
+    "why": "Wallet debits and authorizations both reserve money.",
+    "rec": "Hold = journal entry to a holds account; release or capture moves it."
+  },
+  {
+    "id": "led-07",
+    "cat": "4. Ledger, money and accounts",
+    "q": "How are fees and taxes (GST on fees) modelled?",
+    "why": "Fees complicate settlement amounts.",
+    "rec": "Fee schedule as data; fee posted as its own journal lines; GST deferred but column-ready."
+  },
+  {
+    "id": "led-08",
+    "cat": "4. Ledger, money and accounts",
+    "q": "Rounding rule for splits and FX conversion: who absorbs the remainder paisa?",
+    "why": "Without a rule, journals will not balance by 1 minor unit.",
+    "rec": "Round half-even at one defined place; remainder goes to a named rounding account."
+  },
+  {
+    "id": "led-09",
+    "cat": "4. Ledger, money and accounts",
+    "q": "Concurrency on balances: row lock, optimistic version, or serializable?",
+    "why": "Decides throughput and complexity.",
+    "rec": "Row lock on the account row plus a check constraint; prove it with concurrent-debit tests."
+  },
+  {
+    "id": "led-10",
+    "cat": "4. Ledger, money and accounts",
+    "q": "Which invariants must hold forever, stated as testable sentences?",
+    "why": "These become property tests and release gates.",
+    "rec": "Every journal sums to zero per currency; no negative customer balance; refunded <= captured; no entry modified or deleted."
+  },
+  {
+    "id": "led-11",
+    "cat": "4. Ledger, money and accounts",
+    "q": "What happens when the provider took the money but our commit failed?",
+    "why": "The central payments failure case.",
+    "rec": "Intent stays unknown; reconciliation or provider query posts the missing journal; never silently dropped."
+  },
+  {
+    "id": "api-01",
+    "cat": "5. API and integrations",
+    "q": "Idempotency scope: every mutating endpoint, or payment creation only?",
+    "why": "Retried refunds and captures are the classic double-money bug.",
+    "rec": "Every mutating endpoint, per-merchant key, stored request hash, same key different body gives 422."
+  },
+  {
+    "id": "api-02",
+    "cat": "5. API and integrations",
+    "q": "How long do idempotency keys live, and what is returned for a request still in flight?",
+    "why": "In-flight retries are where duplicates sneak in.",
+    "rec": "24h to 7d; in-flight returns 409 with retry-after."
+  },
+  {
+    "id": "api-03",
+    "cat": "5. API and integrations",
+    "q": "API style: REST with resource IDs, or something RPC-like? Naming convention and ID format?",
+    "why": "IDs are forever.",
+    "rec": "REST, prefixed opaque IDs (pay_, ord_, ref_)."
+  },
+  {
+    "id": "api-04",
+    "cat": "5. API and integrations",
+    "q": "API versioning: URL (/v1), header, or date-based?",
+    "why": "Decides how breaking changes ship.",
+    "rec": "URL /v1 now; revisit if you get external users."
+  },
+  {
+    "id": "api-05",
+    "cat": "5. API and integrations",
+    "q": "Error contract: what fields does every error carry?",
+    "why": "Developers judge an API by its errors.",
+    "rec": "type, code, message, param, request_id; stable machine codes."
+  },
+  {
+    "id": "api-06",
+    "cat": "5. API and integrations",
+    "q": "Provider adapter interface: which methods, and does it expose provider quirks?",
+    "why": "A leaky interface couples the app to one provider.",
+    "rec": "authorize, capture, refund, void, query, parse_webhook; quirks hidden inside the adapter."
+  },
+  {
+    "id": "api-07",
+    "cat": "5. API and integrations",
+    "q": "Outbound webhooks: signing scheme, retry schedule, replay protection, ordering guarantee?",
+    "why": "Merchants depend on these behaving.",
+    "rec": "HMAC with timestamp, exponential retry up to 3 days, at-least-once, no ordering guarantee but sequence number included."
+  },
+  {
+    "id": "api-08",
+    "cat": "5. API and integrations",
+    "q": "Inbound webhooks: dedupe key, signature check, handling of unknown events?",
+    "why": "Replays and forgeries arrive here.",
+    "rec": "Inbox table with unique provider event id; verify before parse; unknown events stored, not dropped."
+  },
+  {
+    "id": "api-09",
+    "cat": "5. API and integrations",
+    "q": "Rate limits: per merchant, per key, per IP? Where does state live?",
+    "why": "In-process limits break with more than one worker.",
+    "rec": "Per key in Valkey, later; in-process for the demo with a ponytail comment."
+  },
+  {
+    "id": "api-10",
+    "cat": "5. API and integrations",
+    "q": "Is there a hosted OpenAPI doc, and is it generated from code or written first?",
+    "why": "Flask has no native OpenAPI; this is the main FastAPI argument.",
+    "rec": "Keep Flask, generate spec with a small library or write by hand; revisit if painful."
+  },
+  {
+    "id": "api-11",
+    "cat": "5. API and integrations",
+    "q": "Framework: keep Flask or move to FastAPI?",
+    "why": "Switching later costs a rewrite.",
+    "rec": "Keep Flask 3 for now."
+  },
+  {
+    "id": "db-01",
+    "cat": "6. Database and consistency",
+    "q": "Where is strong consistency mandatory and where is eventual fine?",
+    "why": "This one answer prevents both over- and under-engineering.",
+    "rec": "Strong: ledger, state changes, idempotency. Eventual: webhooks out, notifications, analytics."
+  },
+  {
+    "id": "db-02",
+    "cat": "6. Database and consistency",
+    "q": "Outbox: Postgres table plus polling worker, or a broker?",
+    "why": "A broker adds an operational system.",
+    "rec": "Postgres outbox; list the conditions that would force a broker."
+  },
+  {
+    "id": "db-03",
+    "cat": "6. Database and consistency",
+    "q": "Isolation level for money transactions: read committed with locks, repeatable read, or serializable?",
+    "why": "Wrong choice gives write skew or throughput collapse.",
+    "rec": "Read committed plus explicit row locks and constraints; serializable only for specific invariants."
+  },
+  {
+    "id": "db-04",
+    "cat": "6. Database and consistency",
+    "q": "Migrations: Alembic from day one? Who may run them in what environments?",
+    "why": "The repo creates tables with create_all today.",
+    "rec": "Alembic now; create_all only in tests."
+  },
+  {
+    "id": "db-05",
+    "cat": "6. Database and consistency",
+    "q": "Primary keys: UUID v4, UUID v7, ULID, or bigint plus public ID?",
+    "why": "Affects index locality and leaking counts.",
+    "rec": "Bigint internal key plus prefixed public id, or UUIDv7; decide once."
+  },
+  {
+    "id": "db-06",
+    "cat": "6. Database and consistency",
+    "q": "Do you use database constraints as a second line of defence (checks, exclusion, deferrable constraints)?",
+    "why": "App bugs happen; constraints stop them reaching data.",
+    "rec": "Yes: amount > 0, legal currency, unique idempotency, unique provider event."
+  },
+  {
+    "id": "db-07",
+    "cat": "6. Database and consistency",
+    "q": "Soft delete, hard delete, or never delete for financial records?",
+    "why": "Audit demands history.",
+    "rec": "Never delete financial rows; PII handled by redaction, not deletion of the ledger."
+  },
+  {
+    "id": "db-08",
+    "cat": "6. Database and consistency",
+    "q": "Test on SQLite, Postgres, or both?",
+    "why": "CI runs both today. SQLite hides locking and isolation bugs.",
+    "rec": "Postgres for anything about money; SQLite only for trivial unit tests, then drop it."
+  },
+  {
+    "id": "db-09",
+    "cat": "6. Database and consistency",
+    "q": "Backup and restore: what is the recovery target and how will you prove a restore works?",
+    "why": "An untested backup is not a backup.",
+    "rec": "Scripted pg_dump restore test in CI or a runbook with evidence."
+  },
+  {
+    "id": "db-10",
+    "cat": "6. Database and consistency",
+    "q": "Multi-tenancy: row-level merchant_id on every table, schema per tenant, or single tenant?",
+    "why": "Retrofitting tenancy is painful.",
+    "rec": "merchant_id on every row, enforced in a query layer, tested for cross-tenant leaks."
+  },
+  {
+    "id": "fail-01",
+    "cat": "7. Failure and resilience",
+    "q": "The same payment request is submitted twice at the same instant. What exactly happens?",
+    "why": "Tests race conditions.",
+    "rec": "One wins on the unique key; the other gets the same stored response."
+  },
+  {
+    "id": "fail-02",
+    "cat": "7. Failure and resilience",
+    "q": "The provider processes the charge, but our app never receives the response. What happens and how is it detected?",
+    "why": "The defining payment failure.",
+    "rec": "Unknown state; timeout triggers a status query; sweeper keeps checking; reconciliation is the backstop."
+  },
+  {
+    "id": "fail-03",
+    "cat": "7. Failure and resilience",
+    "q": "A webhook arrives before the synchronous response. Which one wins?",
+    "why": "Ordering between channels is not guaranteed.",
+    "rec": "Both write through the same state machine; the later legal transition applies, illegal ones are logged."
+  },
+  {
+    "id": "fail-04",
+    "cat": "7. Failure and resilience",
+    "q": "The same webhook arrives five times. Two workers pick up the same event. What stops double effects?",
+    "why": "At-least-once delivery means this will happen.",
+    "rec": "Inbox unique constraint plus row-level claim (SKIP LOCKED)."
+  },
+  {
+    "id": "fail-05",
+    "cat": "7. Failure and resilience",
+    "q": "The process crashes after the provider call but before the DB commit. How do we recover?",
+    "why": "Provider calls cannot be inside a DB transaction.",
+    "rec": "Write the operation row as 'sent' before calling; on restart, sweep 'sent' operations and query the provider."
+  },
+  {
+    "id": "fail-06",
+    "cat": "7. Failure and resilience",
+    "q": "The database commit succeeds but the API response is lost. What does the client do?",
+    "why": "This is exactly what idempotency keys are for.",
+    "rec": "Client retries with the same key and receives the stored result."
+  },
+  {
+    "id": "fail-07",
+    "cat": "7. Failure and resilience",
+    "q": "Two refunds for the same payment arrive concurrently and together exceed the captured amount.",
+    "why": "Classic over-refund race.",
+    "rec": "Lock the payment row or use a conditional update; prove with a concurrency test."
+  },
+  {
+    "id": "fail-08",
+    "cat": "7. Failure and resilience",
+    "q": "A provider is down for two hours. What does the merchant see, and what does the system do?",
+    "why": "Defines degraded-mode behaviour.",
+    "rec": "Fast failure with a clear error; circuit breaker; no hidden auto-switch of provider unless explicitly configured."
+  },
+  {
+    "id": "fail-09",
+    "cat": "7. Failure and resilience",
+    "q": "Do you build chaos or fault injection into the test suite, and how?",
+    "why": "Claims of resilience need evidence.",
+    "rec": "Failure-injection hooks in the fake provider and a kill-the-worker test; saved reports."
+  },
+  {
+    "id": "fail-10",
+    "cat": "7. Failure and resilience",
+    "q": "What is your definition of 'financially correct' after a failure, in one sentence?",
+    "why": "Tests need a pass/fail line.",
+    "rec": "Journals balance, no money created or lost, every intent in a legal state, every unknown eventually resolved or flagged."
+  },
+  {
+    "id": "sec-01",
+    "cat": "8. Security and compliance",
+    "q": "Which actors authenticate, and how: merchant API keys, dashboard users, internal workers?",
+    "why": "Different actors need different mechanisms.",
+    "rec": "API keys (hashed) for merchants; short JWT plus rotating refresh for dashboard; no unauthenticated routes except health and webhooks."
+  },
+  {
+    "id": "sec-02",
+    "cat": "8. Security and compliance",
+    "q": "Password hashing: Argon2id, bcrypt, or scrypt?",
+    "why": "The code uses werkzeug's default; the plan says Argon2id.",
+    "rec": "Argon2id."
+  },
+  {
+    "id": "sec-03",
+    "cat": "8. Security and compliance",
+    "q": "Does any real or card-shaped data ever enter the system? PAN, CVV, expiry?",
+    "why": "Sets the compliance boundary.",
+    "rec": "Never real. Synthetic test numbers only; no CVV stored ever; card data replaced by tokens at the edge."
+  },
+  {
+    "id": "sec-04",
+    "cat": "8. Security and compliance",
+    "q": "Where does the compliance boundary sit: do you claim anything about PCI DSS or RBI, or only 'sandbox, out of scope'?",
+    "why": "Overclaiming compliance is worse than not claiming.",
+    "rec": "Document 'not a PSP, no real money, PCI/RBI not applicable', and list what would apply if that changes."
+  },
+  {
+    "id": "sec-05",
+    "cat": "8. Security and compliance",
+    "q": "Secrets: how are API keys, signing keys and DB passwords stored and rotated?",
+    "why": "The notifications code hard-codes credentials.",
+    "rec": "Environment only, none in git, rotation tested for webhook secrets."
+  },
+  {
+    "id": "sec-06",
+    "cat": "8. Security and compliance",
+    "q": "Threat model: which attackers matter (malicious merchant, malicious customer, compromised provider, insider)?",
+    "why": "Controls follow threats.",
+    "rec": "Do a short STRIDE per component; list 10 abuse cases."
+  },
+  {
+    "id": "sec-07",
+    "cat": "8. Security and compliance",
+    "q": "What happens to the unauthenticated /notifications/send_email route?",
+    "why": "Open relay with placeholder credentials.",
+    "rec": "Delete it; notifications go through the outbox to a logging sink."
+  },
+  {
+    "id": "sec-08",
+    "cat": "8. Security and compliance",
+    "q": "Audit log: which events, who can read, can it be tampered with?",
+    "why": "Audit is evidence.",
+    "rec": "Append-only table, hash-chained rows, written in the same transaction as the change."
+  },
+  {
+    "id": "sec-09",
+    "cat": "8. Security and compliance",
+    "q": "Replay and tamper protection on inbound requests and webhooks?",
+    "why": "Signatures without timestamps allow replay.",
+    "rec": "Timestamped HMAC with tolerance window and nonce store."
+  },
+  {
+    "id": "sec-10",
+    "cat": "8. Security and compliance",
+    "q": "Dependency and supply-chain checks: which tools, and do they block merges?",
+    "why": "Cheap and credible.",
+    "rec": "pip-audit and ruff in CI, Dependabot, lockfile."
+  },
+  {
+    "id": "sec-11",
+    "cat": "8. Security and compliance",
+    "q": "Which Indian rules would apply if this ever handled real money (RBI payment aggregator rules, DPDP Act, data localisation)?",
+    "why": "You must separate law from engineering preference, and verify from official sources.",
+    "rec": "Research item for step 3: cite RBI, NPCI, PCI SSC, MeitY only."
+  },
+  {
+    "id": "risk-01",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "Rules engine first, ML in shadow mode, or ML blocking?",
+    "why": "Explainability and false-positive cost.",
+    "rec": "Rules first, ML shadow mode with a comparison report, never blocking."
+  },
+  {
+    "id": "risk-02",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "Which risk signals exist without real customers: velocity, amount, geography, device, mismatch?",
+    "why": "You need data to train anything.",
+    "rec": "Generate synthetic traffic with labelled fraud patterns; document its limits."
+  },
+  {
+    "id": "risk-03",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "What are the outcomes of a risk decision: allow, deny, review, step-up?",
+    "why": "Review and step-up change the state machine.",
+    "rec": "allow, deny, review; step-up maps to requires_action."
+  },
+  {
+    "id": "risk-04",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "Is there a manual review queue in the dashboard?",
+    "why": "Real risk teams live here.",
+    "rec": "Minimal queue: approve or reject with a reason, audited."
+  },
+  {
+    "id": "risk-05",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "Do you model disputes and chargebacks end to end: notice, evidence, representment, outcome?",
+    "why": "Chargebacks move money after settlement.",
+    "rec": "Model chargeback as ledger journals plus a dispute state machine; evidence upload deferred."
+  },
+  {
+    "id": "risk-06",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "How do you measure the risk model: precision, recall, cost per false positive?",
+    "why": "A model without a cost model proves nothing.",
+    "rec": "Report precision, recall and a stated cost matrix, on synthetic data labelled as such."
+  },
+  {
+    "id": "risk-07",
+    "cat": "9. Fraud, risk and disputes",
+    "q": "Merchant-side risk: refund abuse, merchant limits, onboarding checks?",
+    "why": "Platforms lose money through merchants too.",
+    "rec": "Per-merchant limits and refund ratio alerts; no KYC beyond a flag."
+  },
+  {
+    "id": "rec-01",
+    "cat": "10. Settlement and reconciliation",
+    "q": "Do you simulate settlement (provider paying out to merchant) in v1?",
+    "why": "Without it the ledger never closes the loop.",
+    "rec": "Yes: daily simulated settlement file per provider."
+  },
+  {
+    "id": "rec-02",
+    "cat": "10. Settlement and reconciliation",
+    "q": "What does a settlement file contain, and who generates it: the fake provider?",
+    "why": "Defines the input to reconciliation.",
+    "rec": "Fake provider emits CSV with provider ref, amount, fee, currency, status."
+  },
+  {
+    "id": "rec-03",
+    "cat": "10. Settlement and reconciliation",
+    "q": "Three-way reconciliation: internal ledger, provider report, bank statement. How many do you do?",
+    "why": "Each source adds a failure class.",
+    "rec": "Two-way (ledger vs provider) in v1; bank statement as a later generated file."
+  },
+  {
+    "id": "rec-04",
+    "cat": "10. Settlement and reconciliation",
+    "q": "What categories of mismatch exist, and what does each one do?",
+    "why": "Reconciliation without an exception workflow is a report.",
+    "rec": "Missing internal, missing external, amount mismatch, status mismatch, duplicate; each opens an exception with a suggested adjustment journal."
+  },
+  {
+    "id": "rec-05",
+    "cat": "10. Settlement and reconciliation",
+    "q": "Who may post an adjustment, and what proof do they attach?",
+    "why": "Adjustments are where fraud and errors hide.",
+    "rec": "Dashboard action with reason, two-person rule optional, always a reversing journal."
+  },
+  {
+    "id": "rec-06",
+    "cat": "10. Settlement and reconciliation",
+    "q": "Fee model and timing: when are fees charged, what is the settlement delay (T+1, T+2)?",
+    "why": "Sets expected cash positions.",
+    "rec": "Configurable per provider; default T+1."
+  },
+  {
+    "id": "rec-07",
+    "cat": "10. Settlement and reconciliation",
+    "q": "What schedule does reconciliation run on, and what happens when it fails halfway?",
+    "why": "Reconciliation must be rerunnable.",
+    "rec": "Idempotent job per provider per day."
+  },
+  {
+    "id": "test-01",
+    "cat": "11. Testing and quality",
+    "q": "How do you prove 'the ledger balances' beyond a unit test?",
+    "why": "Passing tests are not correctness.",
+    "rec": "Property tests with Hypothesis on random operation sequences; assert the invariants after each."
+  },
+  {
+    "id": "test-02",
+    "cat": "11. Testing and quality",
+    "q": "Concurrency tests: how many parallel actors, against real Postgres?",
+    "why": "SQLite will not catch locking bugs.",
+    "rec": "Threads or processes against Postgres in CI, N=50 concurrent debits."
+  },
+  {
+    "id": "test-03",
+    "cat": "11. Testing and quality",
+    "q": "Do you run mutation or fault tests on the state machine?",
+    "why": "Tests that cannot fail are worthless.",
+    "rec": "Enumerate all (state, event) pairs and assert the legal and illegal sets."
+  },
+  {
+    "id": "test-04",
+    "cat": "11. Testing and quality",
+    "q": "What evidence counts as 'done' for a feature: tests, a saved run report, a demo, all?",
+    "why": "AGENTS rule: saved report for every claim.",
+    "rec": "A saved report under docs/reports with commands, output and commit hash."
+  },
+  {
+    "id": "test-05",
+    "cat": "11. Testing and quality",
+    "q": "Which tests run in CI, and which are slower nightly suites?",
+    "why": "Fast CI keeps contribution cheap.",
+    "rec": "Unit, integration, contract in CI; chaos and load nightly or manual."
+  },
+  {
+    "id": "test-06",
+    "cat": "11. Testing and quality",
+    "q": "Contract tests between the app and provider adapters: how?",
+    "why": "Ensures real and fake adapters behave alike.",
+    "rec": "One shared test suite run against every adapter."
+  },
+  {
+    "id": "test-07",
+    "cat": "11. Testing and quality",
+    "q": "Frontend testing: do you test the dashboard, and how deep?",
+    "why": "The current React code has no tests and calls routes that do not exist.",
+    "rec": "A few Playwright flows against the real API; no component snapshot tests."
+  },
+  {
+    "id": "test-08",
+    "cat": "11. Testing and quality",
+    "q": "Load testing: what tool and what target number?",
+    "why": "A number without a target is decoration.",
+    "rec": "Locust, target stated from the scale answer, report published."
+  },
+  {
+    "id": "test-09",
+    "cat": "11. Testing and quality",
+    "q": "What coverage figure, if any, do you require?",
+    "why": "Coverage can mislead.",
+    "rec": "No global percent; require 100% of transition pairs and of money functions."
+  },
+  {
+    "id": "scale-01",
+    "cat": "12. Scale and performance",
+    "q": "What load are you actually designing for: transactions per second, merchants, total rows?",
+    "why": "Realistic numbers prevent premature distributed systems.",
+    "rec": "Design for ~50 TPS on one Postgres; document the path beyond."
+  },
+  {
+    "id": "scale-02",
+    "cat": "12. Scale and performance",
+    "q": "Which tables become hot: account balance rows, idempotency keys, outbox?",
+    "why": "Hot rows serialize writers.",
+    "rec": "Identify the platform fee account as hottest; plan sharded sub-accounts later."
+  },
+  {
+    "id": "scale-03",
+    "cat": "12. Scale and performance",
+    "q": "Latency budget per API call?",
+    "why": "Needed to judge provider-in-path designs.",
+    "rec": "p95 under 300 ms excluding provider time."
+  },
+  {
+    "id": "scale-04",
+    "cat": "12. Scale and performance",
+    "q": "What would make you move from a modular monolith to separate services?",
+    "why": "Avoids resume-driven architecture.",
+    "rec": "Written triggers: separate team, separate scaling profile, separate compliance boundary."
+  },
+  {
+    "id": "scale-05",
+    "cat": "12. Scale and performance",
+    "q": "Caching: where, if anywhere?",
+    "why": "Caching money data is risky.",
+    "rec": "None on money paths; cache only static config and FX rates with explicit timestamps."
+  },
+  {
+    "id": "scale-06",
+    "cat": "12. Scale and performance",
+    "q": "Data retention and growth: how big after one year at your target?",
+    "why": "Informs partitioning.",
+    "rec": "Estimate rows per payment; partition journals by month only if needed."
+  },
+  {
+    "id": "ops-01",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "Demo deployment: Docker Compose locally, a free-tier host, or both?",
+    "why": "A live link is valuable for a portfolio.",
+    "rec": "Compose locally plus one free-tier host; check limits and card requirement first."
+  },
+  {
+    "id": "ops-02",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "For each external service you consider, is it free forever, free trial, or free with a card on file?",
+    "why": "The zero-cost constraint dies quietly otherwise.",
+    "rec": "Keep a service table with limit, card needed, and exit plan."
+  },
+  {
+    "id": "ops-03",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "Observability: logs, metrics, traces. Which open-source tools, and what must you be able to answer?",
+    "why": "Dashboards without questions are decoration.",
+    "rec": "Structured JSON logs and request IDs first; Prometheus metrics next; traces only if needed."
+  },
+  {
+    "id": "ops-04",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "CI: what must pass to merge, and who may merge?",
+    "why": "Auto mode cannot merge for you.",
+    "rec": "lint, tests on Postgres, migration check, secret scan."
+  },
+  {
+    "id": "ops-05",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "Environments: local, CI, demo. How are they separated and configured?",
+    "why": "Prevents test data in the demo.",
+    "rec": "12-factor env config, separate DBs."
+  },
+  {
+    "id": "ops-06",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "Health checks, readiness, graceful shutdown of workers: required?",
+    "why": "Crash-safety depends on it.",
+    "rec": "Yes: workers finish or release claims on SIGTERM."
+  },
+  {
+    "id": "ops-07",
+    "cat": "13. Infrastructure, DevOps and cost",
+    "q": "Disaster recovery for a demo: do you write a runbook?",
+    "why": "Part of 'professional'.",
+    "rec": "One page runbook, exercised once."
+  },
+  {
+    "id": "ux-01",
+    "cat": "14. Frontend and product experience",
+    "q": "What does a merchant do in the dashboard on day one?",
+    "why": "Defines the minimum screens.",
+    "rec": "See payments, open one, see its timeline and ledger entries, refund it."
+  },
+  {
+    "id": "ux-02",
+    "cat": "14. Frontend and product experience",
+    "q": "Is there a customer-facing checkout page, or only the API?",
+    "why": "A checkout page makes the demo tangible.",
+    "rec": "A tiny hosted checkout page that drives the simulator."
+  },
+  {
+    "id": "ux-03",
+    "cat": "14. Frontend and product experience",
+    "q": "Which screens are essential: payment detail with timeline, ledger explorer, webhook log, reconciliation view, API keys?",
+    "why": "Everything else is distraction.",
+    "rec": "Payment detail with timeline and ledger entries, webhook log, reconciliation exceptions."
+  },
+  {
+    "id": "ux-04",
+    "cat": "14. Frontend and product experience",
+    "q": "Sandbox controls: can a user choose the simulator outcome per payment?",
+    "why": "That is the teaching tool.",
+    "rec": "Yes: test cards or a header selects timeout, decline, unknown."
+  },
+  {
+    "id": "ux-05",
+    "cat": "14. Frontend and product experience",
+    "q": "Do you keep the existing React code or restart?",
+    "why": "It calls nonexistent APIs and has no tests.",
+    "rec": "Restart from the real API once it exists; keep nothing by default."
+  },
+  {
+    "id": "ux-06",
+    "cat": "14. Frontend and product experience",
+    "q": "Roles in the dashboard: admin, merchant owner, viewer?",
+    "why": "RBAC tests need roles.",
+    "rec": "Three roles, enforced server-side."
+  },
+  {
+    "id": "ux-07",
+    "cat": "14. Frontend and product experience",
+    "q": "Developer experience: docs site, SDK, Postman collection?",
+    "why": "Developers judge the product by these.",
+    "rec": "OpenAPI plus curl examples plus one Python quickstart."
+  },
+  {
+    "id": "mkt-01",
+    "cat": "15. Market and competition",
+    "q": "Which existing products do you compare against: Stripe, Adyen, Razorpay, open-source ledgers (Blnk, TigerBeetle, Medusa payments, Hyperswitch)?",
+    "why": "Hyperswitch is an open-source orchestrator in the same space; you must know what it does better.",
+    "rec": "Research item: compare architecture, license, features, in a saved report."
+  },
+  {
+    "id": "mkt-02",
+    "cat": "15. Market and competition",
+    "q": "Is there a commercial opportunity at all, or is this portfolio only?",
+    "why": "Do not assume monetisation.",
+    "rec": "Treat as portfolio now; a market test only if a real user appears."
+  },
+  {
+    "id": "mkt-03",
+    "cat": "15. Market and competition",
+    "q": "If a user existed, who and what would they pay for?",
+    "why": "Forces the buyer hypothesis.",
+    "rec": "Hypothesis: a dev team that wants a local payment simulator with chaos modes."
+  },
+  {
+    "id": "mkt-04",
+    "cat": "15. Market and competition",
+    "q": "What would make adoption hard: trust, migration, compliance?",
+    "why": "Payments is a trust business.",
+    "rec": "Document honestly; this is the main reason it stays open-source and sandbox."
+  },
+  {
+    "id": "mkt-05",
+    "cat": "15. Market and competition",
+    "q": "What evidence would show real demand: stars, issues, users, an inbound request?",
+    "why": "Avoid vanity metrics.",
+    "rec": "Named users who ran it, not stars."
+  },
+  {
+    "id": "rev-01",
+    "cat": "16. Revenue and distribution",
+    "q": "If monetised later, which model: SaaS, open-core, support, consulting?",
+    "why": "Choose now what to keep open.",
+    "rec": "Open-core only if users appear. Not a v1 concern."
+  },
+  {
+    "id": "rev-02",
+    "cat": "16. Revenue and distribution",
+    "q": "How does the project get seen: GitHub, technical writing, talks, DEV posts?",
+    "why": "Distribution is part of a portfolio.",
+    "rec": "Write 3 technical posts from real evidence reports."
+  },
+  {
+    "id": "rev-03",
+    "cat": "16. Revenue and distribution",
+    "q": "What is the cost of your time and what is your cash runway for this?",
+    "why": "Anything past a hobby needs a number.",
+    "rec": "Declare it a time-boxed project with a review date."
+  },
+  {
+    "id": "rev-04",
+    "cat": "16. Revenue and distribution",
+    "q": "Funding: any plan or desire?",
+    "why": "Changes everything about scope.",
+    "rec": "None; revisit only after validation."
+  },
+  {
+    "id": "oss-01",
+    "cat": "17. Open source and credibility",
+    "q": "Open source from day one? Which licence?",
+    "why": "Licence is hard to change later.",
+    "rec": "Apache-2.0 or MIT; decide once."
+  },
+  {
+    "id": "oss-02",
+    "cat": "17. Open source and credibility",
+    "q": "What do CONTRIBUTING, SECURITY and CODE_OF_CONDUCT contain?",
+    "why": "Signals a maintained project.",
+    "rec": "Short versions with a real security contact."
+  },
+  {
+    "id": "oss-03",
+    "cat": "17. Open source and credibility",
+    "q": "How do you show engineering quality: ADRs, benchmark reports, invariants dashboard?",
+    "why": "Evidence beats claims.",
+    "rec": "ADR folder, docs/reports, a public invariants page."
+  },
+  {
+    "id": "oss-04",
+    "cat": "17. Open source and credibility",
+    "q": "Release process: semver, changelog, tags?",
+    "why": "A release is a promise.",
+    "rec": "Tag per release milestone R0 to R7 with notes."
+  },
+  {
+    "id": "oss-05",
+    "cat": "17. Open source and credibility",
+    "q": "Issue and PR hygiene: templates, labels, review rules?",
+    "why": "You already use an issue per task.",
+    "rec": "Keep the issue-per-task rule; PR template with proof section."
+  },
+  {
+    "id": "oss-06",
+    "cat": "17. Open source and credibility",
+    "q": "Do you disclose AI assistance in this repo?",
+    "why": "Policy decision with trust consequences.",
+    "rec": "Your call; keep it consistent across README and commits."
+  },
+  {
+    "id": "fnd-01",
+    "cat": "18. Founder decision-making",
+    "q": "Tell me about a project where you changed scope mid-way. What triggered it and what did it cost?",
+    "why": "Pattern evidence beats self-description.",
+    "rec": "Be specific: dates, what was dropped."
+  },
+  {
+    "id": "fnd-02",
+    "cat": "18. Founder decision-making",
+    "q": "When two valid designs exist, how do you choose? Speed, elegance, learning value, risk?",
+    "why": "Reveals your default bias.",
+    "rec": "Name your tiebreaker and write it in the operating principles."
+  },
+  {
+    "id": "fnd-03",
+    "cat": "18. Founder decision-making",
+    "q": "How much technical debt will you accept, and what marks it as acceptable?",
+    "why": "Debt without a ledger is just mess.",
+    "rec": "Use ponytail comments with the ceiling named; review them per release."
+  },
+  {
+    "id": "fnd-04",
+    "cat": "18. Founder decision-making",
+    "q": "When a planned feature takes twice its estimate, what do you do?",
+    "why": "The 'lost months' problem.",
+    "rec": "Stop, cut scope or kill; do not extend silently."
+  },
+  {
+    "id": "fnd-05",
+    "cat": "18. Founder decision-making",
+    "q": "Do you tend to chase interesting problems over important ones? Give an example from this repo.",
+    "why": "A hard-money project has endless interesting detours.",
+    "rec": "Add a rule: every detour needs an issue and a reason it blocks the MVP."
+  },
+  {
+    "id": "fnd-06",
+    "cat": "18. Founder decision-making",
+    "q": "What evidence would change your mind about the architecture?",
+    "why": "Beliefs without update conditions are dogma.",
+    "rec": "Failing invariant tests, a measured bottleneck, or a user request."
+  },
+  {
+    "id": "fnd-07",
+    "cat": "18. Founder decision-making",
+    "q": "How do you separate research from implementation in time?",
+    "why": "Mixing them causes sprawl.",
+    "rec": "Research is time-boxed, produces a saved report, then implementation starts."
+  },
+  {
+    "id": "fnd-08",
+    "cat": "18. Founder decision-making",
+    "q": "What does 'stop building and start validating' look like for you here?",
+    "why": "Without a trigger you never validate.",
+    "rec": "After R4: show it to 5 engineers, collect written feedback."
+  },
+  {
+    "id": "fnd-09",
+    "cat": "18. Founder decision-making",
+    "q": "How should I disagree with you: bluntly in line, or with a written challenge you can sleep on?",
+    "why": "Communication preference.",
+    "rec": "Blunt, brief, with evidence."
+  },
+  {
+    "id": "scope-01",
+    "cat": "19. Scope control and delivery",
+    "q": "What is the MVP in one paragraph, and what is the first demo you would show someone?",
+    "why": "Anchor for every scope argument.",
+    "rec": "Create order, pay with simulated provider, see ledger balance, refund, break the provider, still balanced."
+  },
+  {
+    "id": "scope-02",
+    "cat": "19. Scope control and delivery",
+    "q": "List non-goals explicitly: real money, real cards, KYC, tax, lending, crypto.",
+    "why": "Non-goals prevent scope creep.",
+    "rec": "Write them in the charter; crypto is removed from the payment method enum."
+  },
+  {
+    "id": "scope-03",
+    "cat": "19. Scope control and delivery",
+    "q": "What is the release gate for each of R0 to R7: which test or report must exist?",
+    "why": "Without gates, 'done' is a feeling.",
+    "rec": "One saved report per release, checked into docs/reports."
+  },
+  {
+    "id": "scope-04",
+    "cat": "19. Scope control and delivery",
+    "q": "Kill criteria: at what point do you cut a release or the project?",
+    "why": "Predeclared exits beat sunk cost.",
+    "rec": "Any release that doubles its estimate is re-planned or cut."
+  },
+  {
+    "id": "scope-05",
+    "cat": "19. Scope control and delivery",
+    "q": "Which roadmap issues (#37 to #116) do you want removed, merged or reordered after this discovery?",
+    "why": "The roadmap predates discovery.",
+    "rec": "I propose a diff after your answers; no issue changes without your yes."
+  },
+  {
+    "id": "scope-06",
+    "cat": "19. Scope control and delivery",
+    "q": "How many things may be in progress at once?",
+    "why": "Parallel work is where months vanish.",
+    "rec": "One release in progress, one issue per task."
+  }
+]
