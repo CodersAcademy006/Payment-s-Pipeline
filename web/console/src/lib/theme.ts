@@ -30,21 +30,25 @@ export function useTheme() {
       Math.max(x, innerWidth - x),
       Math.max(y, innerHeight - y),
     );
-    document.startViewTransition(apply).ready.then(() =>
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0 at ${x}px ${y}px)`,
-            `circle(${r}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 600,
-          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      ),
-    );
+    // ready rejects when the browser skips the transition (e.g. tab hidden); the theme still applied.
+    document
+      .startViewTransition(apply)
+      .ready.then(() =>
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0 at ${x}px ${y}px)`,
+              `circle(${r}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 600,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        ),
+      )
+      .catch(() => {});
   }
   return { dark, toggle };
 }
