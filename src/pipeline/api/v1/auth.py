@@ -1,5 +1,6 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
+from pipeline.api.errors import error_response, require_json
 from pipeline.core.db import db
 from pipeline.identity.models import User
 
@@ -8,7 +9,7 @@ bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 @bp.route("/register", methods=["POST"])
 def register():
-    data = request.get_json()
+    data = require_json("username", "email", "password")
     new_user = User(username=data["username"], email=data["email"], password=data["password"])
     db.session.add(new_user)
     db.session.commit()
@@ -17,8 +18,5 @@ def register():
 
 @bp.route("/login", methods=["POST"])
 def login():
-    data = request.get_json()
-    user = User.query.filter_by(email=data["email"], password=data["password"]).first()
-    if user:
-        return jsonify({"message": "Login successful"}), 200
-    return jsonify({"message": "Invalid credentials"}), 401
+    # Disabled until Argon2id and sessions land (#51, #52): the old query used a plaintext column.
+    return error_response(501, "not_implemented", "login is not implemented")
