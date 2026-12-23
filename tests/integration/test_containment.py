@@ -71,7 +71,9 @@ def test_unknown_route_is_404(client):
 
 
 def test_wrong_method_is_405(client):
-    assert_json_error(client.get("/payment/process"), 405)
+    resp = client.get("/payment/process")
+    assert_json_error(resp, 405)
+    assert "POST" in resp.headers["Allow"]
 
 
 def test_oversized_body_is_413(client):
