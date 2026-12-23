@@ -41,7 +41,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 export PYTHONPATH=src
 export SECRET_KEY=change-me                      # required, the app refuses to start without it
-export DATABASE_URL=postgresql+psycopg://...     # optional, defaults to sqlite:///payments.db
+export DATABASE_URL=sqlite:///payments.db        # required, no default; use postgresql+psycopg://... for Postgres
 flask --app pipeline.wsgi run
 ```
 

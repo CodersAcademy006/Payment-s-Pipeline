@@ -31,3 +31,4 @@ filterwarnings = ["error"]
 "tools/discovery/build_questions.py" = ["E501"]  # question text is data, not code
 "tools/discovery/test_server.py" = ["S101", "S310"]
 "tools/discovery/server.py" = ["S310"]
+"migrations/versions/*" = ["E501", "UP"]  # generated, constraint text is data

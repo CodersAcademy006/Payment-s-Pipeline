@@ -22,7 +22,14 @@ def require_json(*keys):
 def register_error_handlers(app):
     @app.errorhandler(HTTPException)
     def http_error(exc):
-        return error_response(exc.code, exc.name.lower().replace(" ", "_"), exc.description)
+        resp = exc.get_response()  # keeps headers such as Allow on 405
+        body, status = error_response(exc.code, exc.name.lower().replace(" ", "_"), exc.description)
+        body.headers.extend(
+            (k, v)
+            for k, v in resp.headers.items()
+            if k.lower() not in ("content-type", "content-length")
+        )
+        return body, status
 
     @app.errorhandler(Exception)
     def unexpected(exc):
