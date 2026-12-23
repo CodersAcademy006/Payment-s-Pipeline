@@ -86,3 +86,28 @@ def test_health_and_ready():
     with app.app_context():
         db.session.remove()
         db.engine.dispose()
+
+
+def test_system_endpoint_before_and_after_migration():
+    app = make_app()
+    client = app.test_client()
+    body = client.get("/api/v1/system").get_json()
+    assert body["ready"] is False
+    assert body["counts"] is None
+    assert body["currencies"] == []
+
+    command.upgrade(alembic_config(app), "head")
+    body = client.get("/api/v1/system").get_json()
+    assert body["ready"] is True
+    assert body["counts"] == {"users": 0, "transactions": 0}
+    assert body["schema"]["current"] == body["schema"]["head"] == "0001"
+    assert {c["code"]: c["exponent"] for c in body["currencies"]} == {
+        "EUR": 2,
+        "GBP": 2,
+        "INR": 2,
+        "JPY": 0,
+        "USD": 2,
+    }
+    with app.app_context():
+        db.session.remove()
+        db.engine.dispose()
