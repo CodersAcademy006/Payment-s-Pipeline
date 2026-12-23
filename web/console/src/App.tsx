@@ -7,7 +7,9 @@ import {
   Server,
   Sun,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router";
+import { Toaster, toast } from "@/components/Toaster";
 import { useSystem } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -72,8 +74,31 @@ function StatusDot() {
   );
 }
 
+/** Toast when the API changes state; the first reading is silent. */
+function useApiToasts() {
+  const { data, isError } = useSystem();
+  const state = isError
+    ? "offline"
+    : data
+      ? data.ready
+        ? "ready"
+        : "degraded"
+      : null;
+  const prev = useRef<string | null>(null);
+  useEffect(() => {
+    if (state === null) return;
+    const p = prev.current;
+    prev.current = state;
+    if (p === null || p === state) return;
+    if (state === "offline") toast("API went offline", "warn");
+    else if (state === "ready") toast("API is back, database ready");
+    else toast("API is up, database or schema not ready", "warn");
+  }, [state]);
+}
+
 export default function App() {
   const { dark, toggle } = useTheme();
+  useApiToasts();
   const location = useLocation();
   return (
     <div className="flex min-h-dvh gap-0 md:gap-2 md:p-3">
@@ -160,8 +185,8 @@ export default function App() {
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
           >
             <Routes location={location}>
@@ -179,6 +204,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <Toaster />
     </div>
   );
 }
