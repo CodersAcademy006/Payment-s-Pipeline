@@ -76,7 +76,7 @@ export default function App() {
   const { dark, toggle } = useTheme();
   const location = useLocation();
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl gap-0 md:gap-2 md:p-3">
+    <div className="flex min-h-dvh gap-0 md:gap-2 md:p-3">
       <aside className="glass sticky top-0 z-10 hidden h-dvh w-56 shrink-0 flex-col rounded-2xl border border-sidebar-border p-3 md:top-3 md:flex md:h-[calc(100dvh-1.5rem)]">
         <div className="px-2 pb-6 pt-2">
           <div className="text-sm font-semibold tracking-tight">
@@ -133,7 +133,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+      <main className="mx-auto min-w-0 max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
         <div className="mb-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-1.5 text-center text-xs font-medium tracking-wide text-warn md:hidden">
           SANDBOX · NO REAL MONEY
         </div>
