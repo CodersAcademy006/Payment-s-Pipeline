@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-23T13:34:06Z",
+  "releases": [
+    {
+      "name": "R0 Containment",
+      "open": 1,
+      "closed": 3
+    },
+    {
+      "name": "R1 Executable foundation",
+      "open": 5,
+      "closed": 6
+    },
+    {
+      "name": "R2 Security and authorization",
+      "open": 14,
+      "closed": 0
+    },
+    {
+      "name": "R3 Payment domain and ledger",
+      "open": 17,
+      "closed": 0
+    },
+    {
+      "name": "R4 Providers and rails",
+      "open": 13,
+      "closed": 0
+    },
+    {
+      "name": "R5 Risk, ML and AI",
+      "open": 10,
+      "closed": 0
+    },
+    {
+      "name": "R6 Operations, scale and evidence",
+      "open": 19,
+      "closed": 0
+    },
+    {
+      "name": "R7 Zero-cost expansion",
+      "open": 10,
+      "closed": 0
+    }
+  ]
+}

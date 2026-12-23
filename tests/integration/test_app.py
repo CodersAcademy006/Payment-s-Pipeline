@@ -12,7 +12,7 @@ def test_app_refuses_to_start_without_secret_key():
 
 
 def test_blueprints_registered(app):
-    assert {"health", "auth", "payment"} == set(app.blueprints)
+    assert {"health", "auth", "payment", "system"} == set(app.blueprints)
 
 
 def test_all_tables_created(app):
