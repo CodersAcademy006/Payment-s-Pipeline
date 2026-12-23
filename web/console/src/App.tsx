@@ -24,7 +24,7 @@ const NAV = [
 ];
 
 function StatusDot() {
-  const { data, isError, isPending } = useSystem();
+  const { data, isError, isPending, dataUpdatedAt } = useSystem();
   const state = isPending
     ? "checking"
     : isError
@@ -32,6 +32,19 @@ function StatusDot() {
       : data.ready
         ? "ready"
         : "not ready";
+  const label =
+    state === "ready"
+      ? "DB connected, schema current"
+      : state === "not ready"
+        ? "DB or schema not ready"
+        : state === "offline"
+          ? "API offline"
+          : "Checking";
+  const checked = dataUpdatedAt
+    ? new Date(dataUpdatedAt).toLocaleTimeString("en-GB", {
+        timeStyle: "short",
+      })
+    : null;
   const color =
     state === "ready"
       ? "bg-ok"
@@ -51,7 +64,10 @@ function StatusDot() {
           className={cn("relative inline-flex size-2 rounded-full", color)}
         />
       </span>
-      API {state}
+      <span>
+        {label}
+        {checked && <span className="block opacity-70">checked {checked}</span>}
+      </span>
     </div>
   );
 }
@@ -118,6 +134,9 @@ export default function App() {
       </aside>
 
       <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+        <div className="mb-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-1.5 text-center text-xs font-medium tracking-wide text-warn md:hidden">
+          SANDBOX · NO REAL MONEY
+        </div>
         <nav
           className="glass mb-6 flex gap-1 overflow-x-auto rounded-xl border border-sidebar-border p-1 md:hidden"
           aria-label="Main"
