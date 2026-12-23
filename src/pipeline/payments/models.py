@@ -3,28 +3,25 @@ Payment Transaction Model - Core of Payment Processing System
 """
 
 import uuid
-from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     CheckConstraint,
     Column,
     DateTime,
     ForeignKey,
     Index,
-    Numeric,
+    SmallInteger,
     String,
     Text,
-)
-from sqlalchemy import (
-    Enum as SQLEnum,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import validates
 
-from pipeline.core.db import db, utcnow
+from pipeline.core.db import db, enum_check, utcnow
 
 
 class TransactionStatus(StrEnum):
@@ -51,11 +48,11 @@ class TransactionType(StrEnum):
 class CurrencyCode(StrEnum):
     """ISO 4217 currency codes"""
 
+    INR = "INR"
     USD = "USD"
     EUR = "EUR"
     GBP = "GBP"
     JPY = "JPY"
-    # Add other supported currencies
 
 
 class PaymentMethodType(StrEnum):
@@ -65,6 +62,20 @@ class PaymentMethodType(StrEnum):
     BANK_TRANSFER = "bank_transfer"
     DIGITAL_WALLET = "digital_wallet"
     CRYPTO = "crypto"
+
+
+# ISO 4217 minor-unit exponent per currency; seeded into the currencies table by migration 0001.
+CURRENCY_EXPONENTS = {"INR": 2, "USD": 2, "EUR": 2, "GBP": 2, "JPY": 0}
+
+
+class Currency(db.Model):
+    """Reference table: one row per supported currency with its minor-unit exponent (#6, #42)."""
+
+    __tablename__ = "currencies"
+
+    code = Column(String(3), primary_key=True)
+    exponent = Column(SmallInteger, nullable=False)
+    __table_args__ = (CheckConstraint("exponent BETWEEN 0 AND 4", name="ck_currencies_exponent"),)
 
 
 class TransactionError(Exception):
@@ -102,19 +113,22 @@ class Transaction(db.Model):
         Index("idx_user_transactions", "user_id", "status"),
         Index("idx_transaction_created", "created_at"),
         Index("idx_idempotency_key", "idempotency_key", unique=True),
-        CheckConstraint("amount >= 0", name="check_amount_positive"),
+        CheckConstraint("amount_minor >= 0", name="check_amount_positive"),
+        enum_check("status", TransactionStatus, "ck_transactions_status"),
+        enum_check("payment_method_type", PaymentMethodType, "ck_transactions_method"),
+        enum_check("transaction_type", TransactionType, "ck_transactions_type"),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), nullable=False)
-    amount = Column(Numeric(precision=20, scale=4), nullable=False)
-    currency = Column(SQLEnum(CurrencyCode), nullable=False)
-    status = Column(SQLEnum(TransactionStatus), default=TransactionStatus.PENDING, nullable=False)
-    payment_method_type = Column(SQLEnum(PaymentMethodType), nullable=False)
+    amount_minor = Column(BigInteger, nullable=False)  # integer minor units; exponent in currencies
+    currency = Column(String(3), ForeignKey("currencies.code"), nullable=False)
+    status = Column(String(32), default=TransactionStatus.PENDING.value, nullable=False)
+    payment_method_type = Column(String(32), nullable=False)
     payment_method_details = Column(JSON, nullable=False)
     processor_reference = Column(String(255))  # External processor ID
     idempotency_key = Column(String(255), unique=True)
-    transaction_type = Column(SQLEnum(TransactionType), nullable=False)
+    transaction_type = Column(String(32), nullable=False)
     related_transaction_id = Column(UUID(as_uuid=True), ForeignKey("transactions.id"))
     extra_data = Column("metadata", JSON)  # Additional transaction context
     processor_response = Column(JSON)  # Raw processor response
@@ -146,6 +160,11 @@ class Transaction(db.Model):
             TransactionStatus.CANCELLED: [],
         }
 
+        if self.status is None:  # new row: the only legal first state is pending
+            if new_status != TransactionStatus.PENDING:
+                raise InvalidTransactionState(f"New transaction must be pending, not {new_status}")
+            return new_status
+
         if self.status == new_status:
             return new_status  # No state change
 
@@ -161,7 +180,7 @@ class Transaction(db.Model):
         cls,
         *,
         user_id: uuid.UUID,
-        amount: Decimal,
+        amount_minor: int,
         currency: CurrencyCode,
         payment_method_type: PaymentMethodType,
         payment_method_details: dict[str, Any],
@@ -175,14 +194,14 @@ class Transaction(db.Model):
 
         return cls(
             user_id=user_id,
-            amount=amount,
-            currency=currency,
-            payment_method_type=payment_method_type,
+            amount_minor=amount_minor,
+            currency=currency.value,
+            payment_method_type=payment_method_type.value,
             payment_method_details=payment_method_details,
-            transaction_type=transaction_type,
+            transaction_type=transaction_type.value,
             idempotency_key=idempotency_key,
             extra_data=extra_data or {},
-            status=TransactionStatus.PENDING,
+            status=TransactionStatus.PENDING.value,
         )
 
     def update_status(
@@ -209,21 +228,21 @@ class Transaction(db.Model):
         }
 
     def request_refund(
-        self, *, amount: Decimal | None = None, reason: str | None = None
+        self, *, amount_minor: int | None = None, reason: str | None = None
     ) -> "Transaction":
         """Create refund transaction linked to this transaction"""
         if self.status != TransactionStatus.COMPLETED:
             raise InvalidTransactionState("Only completed transactions can be refunded")
 
-        refund_amount = amount or self.amount
+        refund_amount = amount_minor if amount_minor is not None else self.amount_minor
 
         return Transaction(
             user_id=self.user_id,
-            amount=refund_amount,
+            amount_minor=refund_amount,
             currency=self.currency,
             payment_method_type=self.payment_method_type,
             payment_method_details=self.payment_method_details,
-            transaction_type=TransactionType.REFUND,
+            transaction_type=TransactionType.REFUND.value,
             related_transaction_id=self.id,
             extra_data={"refund_reason": reason, "original_transaction_id": str(self.id)},
         )
@@ -232,11 +251,11 @@ class Transaction(db.Model):
         """Create chargeback transaction"""
         return Transaction(
             user_id=self.user_id,
-            amount=self.amount,
+            amount_minor=self.amount_minor,
             currency=self.currency,
             payment_method_type=self.payment_method_type,
             payment_method_details=self.payment_method_details,
-            transaction_type=TransactionType.CHARGEBACK,
+            transaction_type=TransactionType.CHARGEBACK.value,
             related_transaction_id=self.id,
             extra_data={"chargeback_reason": reason, "original_transaction_id": str(self.id)},
         )
@@ -244,7 +263,7 @@ class Transaction(db.Model):
     def __repr__(self) -> str:
         return (
             f"<Transaction(id={self.id}, "
-            f"amount={self.amount} {self.currency}, "
+            f"amount={self.amount_minor} {self.currency}, "
             f"status={self.status}, "
             f"type={self.transaction_type})>"
         )

@@ -7,24 +7,23 @@ from enum import StrEnum
 
 import pyotp
 from sqlalchemy import JSON, Boolean, Column, DateTime, Index, String
-from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import UUID
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from pipeline.core.db import db, utcnow
+from pipeline.core.db import db, enum_check, utcnow
 
 
 class UserRole(StrEnum):
-    CUSTOMER = "CUSTOMER"
-    MERCHANT = "MERCHANT"
-    ADMIN = "ADMIN"
-    SUPPORT = "SUPPORT"
+    CUSTOMER = "customer"
+    MERCHANT = "merchant"
+    ADMIN = "admin"
+    SUPPORT = "support"
 
 
 class AccountStatus(StrEnum):
-    ACTIVE = "ACTIVE"
-    SUSPENDED = "SUSPENDED"
-    DELETED = "DELETED"
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    DELETED = "deleted"
 
 
 class User(db.Model):
@@ -32,6 +31,8 @@ class User(db.Model):
     __table_args__ = (
         Index("idx_email", "email"),
         Index("idx_account_status", "account_status"),
+        enum_check("role", UserRole, "ck_users_role"),
+        enum_check("account_status", AccountStatus, "ck_users_account_status"),
     )
 
     id = Column(
@@ -40,14 +41,14 @@ class User(db.Model):
     username = Column(String(50), unique=True, nullable=False)
     email = Column(String(255), unique=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
-    role = Column(SQLEnum(UserRole), nullable=False, default=UserRole.CUSTOMER)
+    role = Column(String(32), nullable=False, default=UserRole.CUSTOMER.value)
     is_kyc_verified = Column(Boolean, default=False, nullable=False)
     kyc_verified_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
     two_factor_enabled = Column(Boolean, default=False, nullable=False)
     two_factor_secret = Column(String(255), nullable=True)
-    account_status = Column(SQLEnum(AccountStatus), default=AccountStatus.ACTIVE, nullable=False)
+    account_status = Column(String(32), default=AccountStatus.ACTIVE.value, nullable=False)
     extra_data = Column("metadata", JSON, nullable=True)  # For additional custom fields
 
     def __init__(self, **kwargs):
@@ -99,9 +100,9 @@ class User(db.Model):
             "id": str(self.id),
             "username": self.username,
             "email": self.email,
-            "role": self.role.value,
+            "role": self.role,
             "created_at": self.created_at.isoformat(),
-            "account_status": self.account_status.value,
+            "account_status": self.account_status,
             "is_kyc_verified": self.is_kyc_verified,
             "two_factor_enabled": self.two_factor_enabled,
         }

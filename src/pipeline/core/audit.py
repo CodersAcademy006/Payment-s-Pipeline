@@ -5,7 +5,7 @@ Provides comprehensive auditing capabilities for financial transactions
 
 import logging
 import uuid
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Optional
 
 from sqlalchemy import (
@@ -17,42 +17,37 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy import (
-    Enum as SQLAlchemyEnum,
-)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import scoped_session
 
-from pipeline.core.db import db, utcnow
+from pipeline.core.db import db, enum_check, utcnow
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("audit_log")
 
 
-class AuditActionType(Enum):
+class AuditActionType(StrEnum):
     """Enumeration of auditable actions in the payment system"""
 
-    CREATE = "CREATE"
-    UPDATE = "UPDATE"
-    DELETE = "DELETE"
-    APPROVE = "APPROVE"
-    REJECT = "REJECT"
-    PROCESS = "PROCESS"
-    COMPLETE = "COMPLETE"
-    FAIL = "FAIL"
-    RETRY = "RETRY"
-    ESCALATE = "ESCALATE"
+    CREATE = "create"
+    UPDATE = "update"
+    DELETE = "delete"
+    APPROVE = "approve"
+    REJECT = "reject"
+    PROCESS = "process"
+    COMPLETE = "complete"
+    FAIL = "fail"
+    RETRY = "retry"
+    ESCALATE = "escalate"
 
 
-class AuditStatus(Enum):
+class AuditStatus(StrEnum):
     """Status of the audited operation"""
 
-    SUCCESS = "SUCCESS"
-    FAILED = "FAILED"
-    PENDING = "PENDING"
-    WARNING = "WARNING"
+    SUCCESS = "success"
+    FAILED = "failed"
+    PENDING = "pending"
+    WARNING = "warning"
 
 
 class AuditLog(db.Model):
@@ -66,6 +61,8 @@ class AuditLog(db.Model):
         Index("ix_audit_entity_composite", "entity_type", "entity_id"),
         Index("ix_audit_timestamp_user", "timestamp", "user_id"),
         Index("ix_audit_action_status", "action_type", "status"),
+        enum_check("action_type", AuditActionType, "ck_audit_logs_action_type"),
+        enum_check("status", AuditStatus, "ck_audit_logs_status"),
     )
 
     id = Column(
@@ -73,10 +70,10 @@ class AuditLog(db.Model):
     )
     timestamp = Column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
-    action_type = Column(SQLAlchemyEnum(AuditActionType), nullable=False)
+    action_type = Column(String(32), nullable=False)
     entity_type = Column(String(50), nullable=False, comment="Payment, Transaction, etc.")
     entity_id = Column(String(36), nullable=False, index=True)
-    status = Column(SQLAlchemyEnum(AuditStatus), nullable=False)
+    status = Column(String(32), nullable=False)
     ip_address = Column(String(45), comment="Supports IPv6 addresses")
     user_agent = Column(Text)
     details = Column(JSON, comment="Structured JSON details of the audit event")
