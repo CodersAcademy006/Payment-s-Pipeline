@@ -193,3 +193,12 @@ a:active {
 .press:active {
   transform: scale(0.97);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}

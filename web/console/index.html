@@ -7,7 +7,10 @@
     <title>Payments Console</title>
     <script>
       // Theme before first paint, no flash. Dark is the default.
-      const t = localStorage.getItem("theme");
+      let t = null;
+      try {
+        t = localStorage.getItem("theme");
+      } catch (e) {}
       document.documentElement.classList.toggle(
         "dark",
         t ? t === "dark" : true,

@@ -83,13 +83,19 @@ export default function Overview() {
         {[
           {
             label: "Payments",
-            value: c?.transactions,
+            value: c ? c.transactions : sys ? "n/a" : undefined,
             hint:
               c && c.transactions === 0
                 ? "None yet. Processing is disabled until R3."
-                : "Rows in transactions",
+                : c
+                  ? "Rows in transactions"
+                  : "Counts need the migrations",
           },
-          { label: "Users", value: c?.users, hint: "Registered accounts" },
+          {
+            label: "Users",
+            value: c ? c.users : sys ? "n/a" : undefined,
+            hint: c ? "Registered accounts" : "Counts need the migrations",
+          },
           {
             label: "Schema revision",
             value: sys?.schema.current ?? (sys ? "none" : undefined),
