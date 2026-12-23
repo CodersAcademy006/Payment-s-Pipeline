@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { CountUp } from "@/components/CountUp";
 import { ApiDown, PageHeader } from "@/components/Page";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,7 +44,14 @@ function Stat({
   hint: string;
 }) {
   return (
-    <Card className="h-full gap-1 py-4">
+    <Card
+      className="spot h-full gap-1 py-4"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--sx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--sy", `${e.clientY - r.top}px`);
+      }}
+    >
       <CardHeader className="px-4 pb-0">
         <CardDescription>{label}</CardDescription>
       </CardHeader>
@@ -51,7 +59,13 @@ function Stat({
         {value === undefined ? (
           <Skeleton className="mt-1 h-8 w-20" />
         ) : (
-          <div className="num text-3xl font-semibold">{value}</div>
+          <motion.div
+            className="num text-3xl font-semibold"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            {typeof value === "number" ? <CountUp value={value} /> : value}
+          </motion.div>
         )}
         <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
       </CardContent>
