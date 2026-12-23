@@ -14,6 +14,7 @@ KEY_VALUE = re.compile(
     r"""(?ix)(["']?(?:password|passwd|secret|token|api[_-]?key|authorization|cvv)["']?\s*[:=]\s*)
         ("[^"]*"|'[^']*'|[^\s,;&}]+)"""
 )
+REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {"message", "asctime"}
 
 
@@ -58,7 +59,9 @@ def init_logging(app, stream=None):
 
     @app.before_request
     def _request_id():
-        g.request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        incoming = request.headers.get("X-Request-ID", "")
+        # Untrusted header: accept only a short safe token, otherwise mint our own.
+        g.request_id = incoming if REQUEST_ID.fullmatch(incoming) else uuid.uuid4().hex
 
     @app.after_request
     def _echo_request_id(resp):

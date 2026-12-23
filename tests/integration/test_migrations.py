@@ -1,10 +1,13 @@
 import os
+import uuid
 
+import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
 
 from pipeline.app import create_app
 from pipeline.core.db import db
@@ -37,6 +40,26 @@ def test_upgrade_matches_models_and_downgrade_is_clean():
             assert diff == []
         codes = dict(conn.execute(text("SELECT code, exponent FROM currencies")).all())
         assert codes == {"INR": 2, "USD": 2, "EUR": 2, "GBP": 2, "JPY": 0}
+
+        # compare_metadata ignores CHECK constraints, so check them directly in the migrated schema
+        insp = inspect(conn)
+        for table in db.metadata.tables.values():
+            expected = {
+                c.name for c in table.constraints if c.__class__.__name__ == "CheckConstraint"
+            }
+            actual = {c["name"] for c in insp.get_check_constraints(table.name)}
+            assert actual == expected, table.name
+        insert = text(
+            "INSERT INTO transactions (id, user_id, amount_minor, currency, status,"
+            " payment_method_type, payment_method_details, transaction_type,"
+            " created_at, updated_at) VALUES (:id, :id, 1, 'INR', :status, 'crypto', '{}',"
+            " 'authorize', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+        )
+        ok = {"id": uuid.UUID(int=1), "status": "pending"}
+        conn.execute(insert.bindparams(**ok))
+        with pytest.raises(IntegrityError):
+            conn.execute(insert.bindparams(**{**ok, "status": "bogus"}))
+        conn.rollback()
 
     command.downgrade(cfg, "base")
     with app.app_context():

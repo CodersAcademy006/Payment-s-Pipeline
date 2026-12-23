@@ -50,5 +50,14 @@ def test_request_id_generated_and_echoed(app, stream):
     assert resp.headers["X-Request-ID"] == "abc"
 
 
+def test_hostile_request_id_is_replaced(app, stream):
+    client = app.test_client()
+    resp = client.get("/nope", headers={"X-Request-ID": "Bearer abc.def-123"})
+    assert "Bearer" not in resp.headers["X-Request-ID"]
+    assert len(resp.headers["X-Request-ID"]) == 32
+    resp = client.get("/nope", headers={"X-Request-ID": "4111111111111111" + "x" * 80})
+    assert len(resp.headers["X-Request-ID"]) == 32
+
+
 def test_redact_leaves_ordinary_text_alone():
     assert redact("order 12345 created in 87 ms") == "order 12345 created in 87 ms"
