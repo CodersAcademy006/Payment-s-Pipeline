@@ -5,6 +5,7 @@ from pipeline.api.v1 import auth, payments
 from pipeline.core import audit, idempotency  # noqa: F401  (registers models with db)
 from pipeline.core.db import db
 from pipeline.core.guard import check_test_only
+from pipeline.core.logs import init_logging
 from pipeline.identity import models as identity_models  # noqa: F401
 from pipeline.payments import models as payment_models  # noqa: F401
 
@@ -25,6 +26,7 @@ def create_app(overrides=None):
         if url.startswith(old):
             app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg://" + url[len(old) :]
 
+    init_logging(app)
     db.init_app(app)
     register_error_handlers(app)
     for module in (auth, payments):
