@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payments Discovery</title>
+    <style>
+      :root {
+        --bg: #f4f4f5;
+        --card: #fff;
+        --ink: #18181b;
+        --mute: #71717a;
+        --line: #e4e4e7;
+        --ok: #059669;
+        --warn: #b45309;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .wrap {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+      }
+      aside {
+        background: var(--card);
+        border-right: 1px solid var(--line);
+        padding: 16px;
+        overflow: auto;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+      }
+      aside h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+      }
+      .bar {
+        height: 6px;
+        background: var(--line);
+        border-radius: 9px;
+        overflow: hidden;
+        margin: 8px 0 4px;
+      }
+      .bar > i {
+        display: block;
+        height: 100%;
+        background: var(--ok);
+      }
+      .small {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .filters {
+        display: flex;
+        gap: 6px;
+        margin: 12px 0;
+        flex-wrap: wrap;
+      }
+      .filters button,
+      .cat {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .filters button.on {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .cat {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        border-radius: 10px;
+        margin: 3px 0;
+        text-align: left;
+      }
+      .cat.on {
+        background: var(--ink);
+        color: #fff;
+      }
+      main {
+        padding: 32px 24px;
+        max-width: 760px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      h2 {
+        font-size: 24px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        margin: 10px 0 12px;
+      }
+      .why {
+        font-size: 14px;
+        color: var(--mute);
+        margin: 0 0 10px;
+      }
+      details {
+        font-size: 14px;
+        margin: 0 0 14px;
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--ok);
+      }
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        font: inherit;
+        resize: vertical;
+      }
+      textarea:focus {
+        outline: 2px solid var(--ink);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 12px;
+        padding: 10px 16px;
+        font: inherit;
+        cursor: pointer;
+        transition: transform 0.1s;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn.primary {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .btn.flag.on {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: var(--warn);
+      }
+      .saved {
+        font-size: 13px;
+        color: var(--mute);
+        margin-left: auto;
+      }
+      select,
+      input.search,
+      textarea.note {
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px;
+        background: var(--card);
+      }
+      input.search {
+        width: 100%;
+        margin: 8px 0;
+      }
+      textarea.note {
+        width: 100%;
+        min-height: 56px;
+        margin-top: 8px;
+      }
+      .menu {
+        display: none;
+      }
+      @media (max-width: 800px) {
+        .wrap {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          position: fixed;
+          inset: 0;
+          z-index: 5;
+          display: none;
+          height: auto;
+        }
+        aside.open {
+          display: block;
+        }
+        .menu {
+          display: inline-block;
+        }
+        main {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <aside id="side">
+        <h1>Payments Discovery</h1>
+        <div class="bar"><i id="prog"></i></div>
+        <div class="small" id="count"></div>
+        <input
+          class="search"
+          id="search"
+          placeholder="Search questions and answers"
+        />
+        <div class="filters">
+          <button data-f="all" class="on">All</button>
+          <button data-f="open">Unanswered</button>
+          <button data-f="done">Answered</button>
+          <button data-f="park">Parked</button>
+          <button data-f="unsure">Unsure</button>
+          <button data-f="research">Research</button>
+          <button data-f="contradiction">Contradiction</button>
+        </div>
+        <div id="cats"></div>
+        <p class="small">
+          Saved to data/answers.json on every change. Export:
+          <a href="/export.md" target="_blank">md</a> ·
+          <a href="/export.csv">csv</a> ·
+          <a href="/export.json" target="_blank">json</a> ·
+          <a href="/backup.json">backup</a>
+        </p>
+      </aside>
+      <main>
+        <button class="btn menu" onclick="side.classList.toggle('open')">
+          Sections
+        </button>
+        <div class="card" id="card"></div>
+        <p class="small" style="margin-top: 12px">
+          Cmd/Ctrl+Enter = save and next. Skip anything; it stays unanswered.
+          Restore: POST a backup to /api/restore.
+        </p>
+      </main>
+    </div>
+    <script>
+      let Q = [],
+        A = {},
+        i = 0,
+        filter = "all",
+        cat = null,
+        term = "",
+        timer = null;
+      const $ = (id) => document.getElementById(id);
+      const LABEL = {
+        "": "No flag",
+        park: "Park for later",
+        unsure: "Unsure",
+        research: "Needs research",
+        contradiction: "Contradiction",
+      };
+
+      async function boot() {
+        [Q, A] = await Promise.all([
+          fetch("/api/questions").then((r) => r.json()),
+          fetch("/api/answers").then((r) => r.json()),
+        ]);
+        const first = Q.findIndex((q) => !A[q.id]);
+        i = first < 0 ? 0 : first;
+        render();
+      }
+      const state = (q) => {
+        const a = A[q.id];
+        if (!a) return "open";
+        if (a.status) return a.status;
+        return a.text?.trim() ? "done" : "open";
+      };
+      const hay = (q) =>
+        (
+          q.id +
+          " " +
+          q.q +
+          " " +
+          (A[q.id]?.text || "") +
+          " " +
+          (A[q.id]?.note || "")
+        ).toLowerCase();
+      const visible = () =>
+        Q.map((q, k) => k).filter(
+          (k) =>
+            (!cat || Q[k].cat === cat) &&
+            (filter === "all" ||
+              state(Q[k]) === filter ||
+              (filter === "done" && A[Q[k].id]?.text?.trim())) &&
+            (!term || hay(Q[k]).includes(term)),
+        );
+
+      function renderSide() {
+        const done = Q.filter((q) => A[q.id]?.text?.trim()).length;
+        const cnt = (s) => Q.filter((q) => A[q.id]?.status === s).length;
+        $("prog").style.width = (done / Q.length) * 100 + "%";
+        $("count").textContent =
+          `${done}/${Q.length} answered (${Math.round((done / Q.length) * 100)}%) · parked ${cnt("park")} · unsure ${cnt("unsure")} · research ${cnt("research")} · contradiction ${cnt("contradiction")}`;
+        const cats = [...new Set(Q.map((q) => q.cat))];
+        $("cats").innerHTML =
+          `<button class="cat ${!cat ? "on" : ""}" data-c="">All sections</button>` +
+          cats
+            .map((c) => {
+              const all = Q.filter((q) => q.cat === c),
+                d = all.filter((q) => A[q.id]?.text?.trim()).length;
+              return `<button class="cat ${cat === c ? "on" : ""}" data-c="${esc(c)}"><span>${esc(c)}</span><span>${d}/${all.length}</span></button>`;
+            })
+            .join("");
+        document.querySelectorAll(".cat").forEach(
+          (b) =>
+            (b.onclick = () => {
+              cat = b.dataset.c || null;
+              jumpFirst();
+              side.classList.remove("open");
+            }),
+        );
+      }
+      function jumpFirst() {
+        const v = visible();
+        if (v.length) i = v[0];
+        render();
+      }
+
+      function render() {
+        renderSide();
+        const v = visible();
+        if (!v.length) {
+          $("card").innerHTML = "<p>Nothing here with this filter.</p>";
+          return;
+        }
+        if (!v.includes(i)) i = v[0];
+        const q = Q[i],
+          a = A[q.id] || {},
+          pos = v.indexOf(i) + 1;
+        $("card").innerHTML = `
+    <div class="meta"><span>${esc(q.cat)}</span><span>${pos} of ${v.length} · ${q.id}</span></div>
+    <h2>${esc(q.q)}</h2>
+    ${q.why ? `<p class="why"><b>Why this matters:</b> ${esc(q.why)}</p>` : ""}
+    ${q.rec ? `<details><summary>My recommendation</summary><p>${esc(q.rec)}</p></details>` : ""}
+    <textarea id="ta" placeholder="Your answer...">${esc(a.text || "")}</textarea>
+    <textarea class="note" id="note" placeholder="Notes (optional)">${esc(a.note || "")}</textarea>
+    <div class="row">
+      <button class="btn" id="prev">Back</button>
+      <select id="status">${Object.entries(LABEL)
+        .map(
+          ([k, l]) =>
+            `<option value="${k}" ${(a.status || "") === k ? "selected" : ""}>${l}</option>`,
+        )
+        .join("")}</select>
+      <button class="btn" id="skip">Skip</button>
+      <button class="btn primary" id="next">Save and next</button>
+      <span class="saved" id="saved">${a.t ? "Saved " + a.t : ""}</span>
+    </div>`;
+        const cur = () => [
+          q,
+          $("ta").value,
+          $("status").value,
+          $("note").value,
+        ];
+        const auto = () => {
+          clearTimeout(timer);
+          $("saved").textContent = "Typing...";
+          timer = setTimeout(() => save(...cur()), 800);
+        };
+        $("ta").focus();
+        $("ta").oninput = auto;
+        $("note").oninput = auto;
+        $("status").onchange = () => save(...cur()).then(renderSide);
+        $("ta").onkeydown = (e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            save(...cur()).then(() => move(1));
+          }
+        };
+        $("next").onclick = () => save(...cur()).then(() => move(1));
+        $("skip").onclick = () => move(1);
+        $("prev").onclick = () => move(-1);
+      }
+      function move(d) {
+        const v = visible();
+        const p = v.indexOf(i);
+        i = v[Math.max(0, Math.min(v.length - 1, p + d))];
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      async function save(q, text, status, note) {
+        clearTimeout(timer);
+        const r = await fetch("/api/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: q.id, text, status, note }),
+        });
+        if (!r.ok) {
+          $("saved").textContent = "NOT saved. Is the server running?";
+          return;
+        }
+        if (text.trim() || status || note.trim())
+          A[q.id] = { text, status, note, t: new Date().toLocaleString() };
+        else delete A[q.id];
+        if ($("saved")) $("saved").textContent = "Saved";
+        renderSide();
+      }
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      document.querySelectorAll(".filters button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll(".filters button")
+              .forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            filter = b.dataset.f;
+            jumpFirst();
+          }),
+      );
+      $("search").oninput = (e) => {
+        term = e.target.value.toLowerCase();
+        jumpFirst();
+      };
+      boot();
+    </script>
+  </body>
+</html>
