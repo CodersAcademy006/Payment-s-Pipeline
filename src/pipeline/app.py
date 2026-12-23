@@ -1,5 +1,6 @@
 from flask import Flask
 
+from pipeline.api import health
 from pipeline.api.errors import register_error_handlers
 from pipeline.api.v1 import auth, payments
 from pipeline.core import audit, idempotency  # noqa: F401  (registers models with db)
@@ -29,6 +30,6 @@ def create_app(overrides=None):
     init_logging(app)
     db.init_app(app)
     register_error_handlers(app)
-    for module in (auth, payments):
+    for module in (health, auth, payments):
         app.register_blueprint(module.bp)
     return app

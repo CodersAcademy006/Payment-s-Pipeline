@@ -42,3 +42,24 @@ def test_upgrade_matches_models_and_downgrade_is_clean():
     with app.app_context():
         assert inspect(db.engine).get_table_names() == ["alembic_version"]
         db.engine.dispose()
+
+
+def test_health_and_ready():
+    app = make_app()
+    client = app.test_client()
+    assert client.get("/health").get_json() == {"status": "ok"}
+
+    resp = client.get("/ready")  # no tables yet
+    assert resp.status_code == 503
+    assert resp.get_json()["checks"]["migrations"] is False
+
+    command.upgrade(alembic_config(app), "head")
+    resp = client.get("/ready")
+    assert resp.status_code == 200
+    assert resp.get_json() == {
+        "status": "ready",
+        "checks": {"database": True, "migrations": True},
+    }
+    with app.app_context():
+        db.session.remove()
+        db.engine.dispose()

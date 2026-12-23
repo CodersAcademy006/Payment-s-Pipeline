@@ -72,3 +72,18 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
         run: python -m pytest
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stack comes up and is ready
+        run: |
+          docker compose up -d --build --wait --wait-timeout 120
+          curl --fail --silent localhost:8000/ready
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
